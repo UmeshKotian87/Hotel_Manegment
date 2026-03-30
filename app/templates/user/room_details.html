@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ room.room_type }} - Room {{ room.room_number }}{% endblock %}
+
+{% block content %}
+<div class="room-details-page">
+    <div class="room-details-container">
+        <div class="room-image-section">
+            {% if room.image_url %}
+            <img src="{{ room.image_url }}" alt="{{ room.room_type }}" class="room-detail-image">
+            {% else %}
+            <div class="room-detail-image-placeholder">
+                <span>🏨</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="room-info-section">
+            <h1>Room {{ room.room_number }}</h1>
+            <h2>{{ room.room_type }}</h2>
+            
+            <div class="room-price-tag">
+                <span class="price">${{ "%.2f"|format(room.price) }}</span>
+                <span class="per-night">per night</span>
+            </div>
+            
+            <div class="room-specs">
+                <div class="spec-item">
+                    <strong>Capacity:</strong> Up to {{ room.capacity }} guests
+                </div>
+                <div class="spec-item">
+                    <strong>Status:</strong> <span class="badge badge-{{ room.status }}">{{ room.status }}</span>
+                </div>
+            </div>
+            
+            {% if room.description %}
+            <div class="room-description">
+                <h3>Description</h3>
+                <p>{{ room.description }}</p>
+            </div>
+            {% endif %}
+            
+            {% if room.amenities %}
+            <div class="room-amenities-detail">
+                <h3>Amenities</h3>
+                <ul>
+                    {% for amenity in room.amenities.split(',') %}
+                    <li>✓ {{ amenity.strip() }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            
+            <div class="room-actions-detail">
+                {% if room.status == 'available' %}
+                <a href="{{ url_for('user.book_room', room_id=room.id) }}" class="btn btn-primary btn-large">Book This Room</a>
+                {% else %}
+                <button class="btn btn-disabled btn-large" disabled>Not Available</button>
+                {% endif %}
+                <a href="{{ url_for('user.browse_rooms') }}" class="btn btn-secondary">Back to Rooms</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

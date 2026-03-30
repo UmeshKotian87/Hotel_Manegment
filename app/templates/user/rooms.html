@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Rooms - Hotel Management System{% endblock %}
+
+{% block content %}
+<div class="rooms-section">
+    <h1>Available Rooms</h1>
+    
+    <div class="filters">
+        <form method="GET" action="{{ url_for('user.browse_rooms') }}" class="filter-form">
+            <div class="filter-group">
+                <label for="room_type">Room Type:</label>
+                <select id="room_type" name="room_type">
+                    <option value="">All Types</option>
+                    {% for type in room_types %}
+                    <option value="{{ type.room_type }}" {% if request.args.get('room_type') == type.room_type %}selected{% endif %}>
+                        {{ type.room_type }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="min_price">Min Price:</label>
+                <input type="number" id="min_price" name="min_price" step="0.01" value="{{ request.args.get('min_price', '') }}">
+            </div>
+            
+            <div class="filter-group">
+                <label for="max_price">Max Price:</label>
+                <input type="number" id="max_price" name="max_price" step="0.01" value="{{ request.args.get('max_price', '') }}">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ url_for('user.browse_rooms') }}" class="btn btn-secondary">Clear</a>
+        </form>
+    </div>
+    
+    <div class="rooms-grid">
+        {% for room in rooms %}
+        <div class="room-card">
+            {% if room.image_url %}
+            <img src="{{ room.image_url }}" alt="{{ room.room_type }}" class="room-image">
+            {% else %}
+            <div class="room-image-placeholder">
+                <span>🏨</span>
+            </div>
+            {% endif %}
+            
+            <div class="room-info">
+                <h3>Room {{ room.room_number }}</h3>
+                <p class="room-type">{{ room.room_type }}</p>
+                <p class="room-price">${{ "%.2f"|format(room.price) }} / night</p>
+                <p class="room-capacity">👥 Up to {{ room.capacity }} guests</p>
+                
+                {% if room.amenities %}
+                <div class="room-amenities">
+                    <strong>Amenities:</strong> {{ room.amenities }}
+                </div>
+                {% endif %}
+                
+                <div class="room-actions">
+                    <a href="{{ url_for('user.room_details', room_id=room.id) }}" class="btn btn-secondary">View Details</a>
+                    <a href="{{ url_for('user.book_room', room_id=room.id) }}" class="btn btn-primary">Book Now</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No rooms available matching your criteria.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
